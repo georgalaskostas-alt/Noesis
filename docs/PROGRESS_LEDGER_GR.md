@@ -1,9 +1,9 @@
 # NOESIS — Ζωντανό μητρώο προόδου / Research Progress Ledger
 
-**Τελευταία ενημέρωση:** 2026-11-22  
+**Τελευταία ενημέρωση:** 2026-11-30  
 **Repository:** `georgalaskostas-alt/Noesis`  
 **Branch εργασίας:** `research/e06-program-synthesis`  
-**Τρέχον ορόσημο:** E18 — Generator Architecture (**245 tests OK, benchmark completed, recall gain FAIL**)
+**Τρέχον ορόσημο:** E19 — Semantic Frontier Diversification (committed, execution pending)
 
 > **Κανόνας αξιοπιστίας:** Διαχωρίζουμε (A) κώδικα που υπάρχει στο GitHub, (B) ελέγχους που εκτελέστηκαν και αναφέρθηκαν, (C) πειραματικά ευρήματα, (D) μη επαληθευμένους ισχυρισμούς. Δεν θεωρούμε «επιτυχία» την ύπαρξη ενός αρχείου ή το πέρασμα unit tests από μόνο του.
 
@@ -435,3 +435,12 @@
 | 2026-11-12 | E12 Phase 1: 203 tests OK, held-out Brier/ECE/exact/queries καταγράφηκαν· active Brier χειρότερο | Αναφέρθηκε έξοδος Mac, δεν έγινε ανεξάρτητη αναπαραγωγή |
 | 2026-11-12 | E12 Φάση 1: κώδικας calibration και tests στο GitHub· αναμένεται εκτέλεση | Δεν υπάρχουν ακόμη E12 αποτελέσματα |
 | 2026-11-12 | Δημιουργία κεντρικού progress ledger, καταγραφή E10.5/E11 και σχεδίου E12 | Τα 192/198 tests και τα metrics αναφέρθηκαν από τον χρήστη· όχι ανεξάρτητη εκτέλεση |
+
+
+### E19 — Semantic Frontier Diversification (2026-11-30)
+
+- Code commit `4d31d27`, tests `8e23c9c`. Εκτέλεση εκκρεμεί.
+- Plain baseline έναντι random_parent και diverse_parent. Επιλογή δεύτερου parent από έως 8 affordable candidates με μέγιστη Hamming distance των 16-bit truth tables. Χωρίς target access ή macros στον generator.
+- Seeds 20000–20005, caps 8000 AST-work / 2000 attempts. Paired recall, new/lost targets, explicit set equality και new/lost signatures, distance evaluations.
+- AST-work δεν περιλαμβάνει CPU overhead επιλογής parents. Random control έχει διαφορετική κατανάλωση RNG. Exploratory, όχι ανεξάρτητη επικύρωση. E12 NO-GO.
+- Output `results_e19_semantic_diversification.json`. Tests/benchmark δεν εκτελέστηκαν ακόμη.
