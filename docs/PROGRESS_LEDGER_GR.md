@@ -3,7 +3,7 @@
 **Τελευταία ενημέρωση:** 2026-12-07  
 **Repository:** `georgalaskostas-alt/Noesis`  
 **Branch εργασίας:** `research/e06-program-synthesis`  
-**Τρέχον ορόσημο:** E21 — Target Distribution & Frontier Audit (committed, execution pending)
+**Τρέχον ορόσημο:** E21 — Target Distribution & Frontier Audit (260 tests OK, diagnostic completed)
 
 > **Κανόνας αξιοπιστίας:** Διαχωρίζουμε (A) κώδικα που υπάρχει στο GitHub, (B) ελέγχους που εκτελέστηκαν και αναφέρθηκαν, (C) πειραματικά ευρήματα, (D) μη επαληθευμένους ισχυρισμούς. Δεν θεωρούμε «επιτυχία» την ύπαρξη ενός αρχείου ή το πέρασμα unit tests από μόνο του.
 
@@ -518,3 +518,14 @@
 - Post-hoc strata: source AST cost, Boolean support (essential variables), truth-table popcount, minimum semantic AST cost through exhaustive cost-7 enumeration (right-censored >7). Oracle diagnostic only, never used in search.
 - Paired seed-cluster bootstrap 2000 draws for recall differences vs plain, exploratory 95% percentile intervals. Report distinct Boolean targets. Fresh seed IDs do not ensure semantic disjointness. Bitvector grammar scored as Boolean membership, not actual 8-bit execution. No multiplicity correction; oracle compute excluded from search budget.
 - Output `results_e21_target_audit.json`. Tests and benchmark pending. E12 NO-GO.
+
+
+### E21 — Αποτελέσματα (2026-12-07)
+
+- User terminal: 260 tests OK σε 1.959s, results_e21_target_audit.json. Δεν έγινε ανεξάρτητο rerun.
+- Shifted 360 targets (300 distinct): plain 112/360, random 100/360 (new 1 lost 13), diverse 99/360 (new 0 lost 13).
+- Bitvector grammar 360 targets (270 distinct): plain 200/360, random 190/360 (new 7 lost 17), diverse 189/360 (new 3 lost 14).
+- Paired seed bootstrap 95% delta intervals: shifted random [-0.05278,-0.01389], diverse [-0.04722,-0.025]; bitvector random [-0.05,-0.00278], diverse [-0.06111,-0.00556]. Exploratory, not formal guarantees.
+- Combined plain support 0: 23/23, 1:17/17, 2:110/110, 3:162/297, 4:0/273. Minimum semantic cost 1–5:177/177, 6:135/141, 7:0/67, >7:0/335. Cost oracle censored above 7.
+- Portfolio sacrifices cost-6 coverage for sparse higher-cost gains. E21 diagnostic PASS; E20 policy recall regression replicated. E12 autonomous acceptance NO-GO.
+- Proposed E22: deterministic semantic deduplication/pruning before AST construction, charge all considered candidates and measure repeated wall time; verify complete low-cost layers and support-4 recall on fresh seeds. No target access during generation. Compare under both original AST-work and actual compute metrics; do not claim equivalence of budgets.
