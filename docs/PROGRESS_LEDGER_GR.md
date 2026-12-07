@@ -1,9 +1,9 @@
 # NOESIS — Ζωντανό μητρώο προόδου / Research Progress Ledger
 
-**Τελευταία ενημέρωση:** 2026-11-30  
+**Τελευταία ενημέρωση:** 2026-12-07  
 **Repository:** `georgalaskostas-alt/Noesis`  
 **Branch εργασίας:** `research/e06-program-synthesis`  
-**Τρέχον ορόσημο:** E19 — Semantic Frontier Diversification (committed, execution pending)
+**Τρέχον ορόσημο:** E19 — Semantic Frontier Diversification (250 tests OK, benchmark completed, recall improvement FAIL)
 
 > **Κανόνας αξιοπιστίας:** Διαχωρίζουμε (A) κώδικα που υπάρχει στο GitHub, (B) ελέγχους που εκτελέστηκαν και αναφέρθηκαν, (C) πειραματικά ευρήματα, (D) μη επαληθευμένους ισχυρισμούς. Δεν θεωρούμε «επιτυχία» την ύπαρξη ενός αρχείου ή το πέρασμα unit tests από μόνο του.
 
@@ -26,6 +26,7 @@
 | E16 | Search Efficiency Diagnostics | **Εκτελέστηκε**: 234 tests OK· plain καλύτερο σε shifted/bitvector, κανένα macro policy δεν βελτίωσε recall· diagnostic PASS, recall FAIL |
 | E17 | Cost-Aware Search | **Εκτελέστηκε μετά το infinite-loop fix**: 240 tests OK, Plain ξεπερνά όλες τις macro/adaptive πολιτικές σε shifted και bitvector· recall improvement FAIL |
 | E18 | Generator Architecture | **Εκτελέστηκε**: 245 tests OK, cost_ordered και plain ισοδύναμα στις μετρήσεις, learned μία απώλεια bitvector· recall gain FAIL |
+| E19 | Semantic Frontier Diversification | **Εκτελέστηκε**: 250 tests OK· νέες signatures αλλά μεγάλη πτώση recall και semantic novelty/work· FAIL |
 
 ### E10.5 — καταγεγραμμένα αποτελέσματα
 
@@ -415,6 +416,7 @@
 
 | Ημερομηνία | Αλλαγή | Επαλήθευση |
 |---|---|---|
+| 2026-12-07 | E19: 250 tests OK· random/diverse frontiers διαφορετικά αλλά πολύ χειρότερο recall, plain καλύτερο | Mac benchmark· diversification PASS / recall improvement FAIL |
 | 2026-11-22 | E18: 245 tests OK; cost_ordered ταυτόσημα aggregate metrics με plain, learned lost 1 bitvector, κανένα gain | Mac benchmark· diagnostic PASS / recall gain FAIL |
 | 2026-11-22 | E18: cost-ordered generator + expanded-cost macro controls | Commits b5d24b5, 124e1b6· execution pending |
 | 2026-11-22 | E17: 240 tests OK after infinite-loop fix; plain wins all recall and novelty/work comparisons | Mac output; diagnostic PASS / improvement FAIL |
@@ -439,8 +441,34 @@
 
 ### E19 — Semantic Frontier Diversification (2026-11-30)
 
-- Code commit `4d31d27`, tests `8e23c9c`. Εκτέλεση εκκρεμεί.
+- Code commit `4d31d27`, tests `8e23c9c`. Ο χρήστης εκτέλεσε **250 tests OK σε 1.828s** και ολοκλήρωσε το benchmark.
 - Plain baseline έναντι random_parent και diverse_parent. Επιλογή δεύτερου parent από έως 8 affordable candidates με μέγιστη Hamming distance των 16-bit truth tables. Χωρίς target access ή macros στον generator.
 - Seeds 20000–20005, caps 8000 AST-work / 2000 attempts. Paired recall, new/lost targets, explicit set equality και new/lost signatures, distance evaluations.
 - AST-work δεν περιλαμβάνει CPU overhead επιλογής parents. Random control έχει διαφορετική κατανάλωση RNG. Exploratory, όχι ανεξάρτητη επικύρωση. E12 NO-GO.
-- Output `results_e19_semantic_diversification.json`. Tests/benchmark δεν εκτελέστηκαν ακόμη.
+- Output `results_e19_semantic_diversification.json`, επιβεβαιώθηκε από το Terminal· πλήρες JSON δεν επιθεωρήθηκε ανεξάρτητα. Benchmark ολοκληρωμένο, recall improvement FAIL.
+
+
+### E19 — Αναφερθέντα αποτελέσματα Terminal (2026-12-07)
+
+**Πηγή:** ο χρήστης κοινοποίησε την έξοδο του Mac: `Ran 250 tests in 1.828s — OK`, επιτυχής ολοκλήρωση `run_e19_semantic_diversification.py`, και εμφάνιση `Full results: results_e19_semantic_diversification.json`. Δεν έγινε ανεξάρτητη εκτέλεση ούτε επιθεώρηση ολόκληρου του JSON.
+
+| Family | Policy | Recall | New vs plain | Lost vs plain |
+|---|---|---:|---:|---:|
+| shifted | plain | 0.3056 | 0 | 0 |
+| shifted | random_parent | 0.0833 | 6 | 46 |
+| shifted | diverse_parent | 0.0833 | 2 | 42 |
+| bitvector_grammar | plain | 0.5833 | 0 | 0 |
+| bitvector_grammar | random_parent | 0.2000 | 1 | 70 |
+| bitvector_grammar | diverse_parent | 0.1722 | 1 | 75 |
+
+| Policy | Mean AST-work | Attempts | Unique signatures | Duplicates | Distance evaluations | New signatures vs plain | Lost signatures vs plain |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| plain | 7995 | 1471 | 440 | 1031 | 0 | 0 | 0 |
+| random_parent | 7999.5 | 231.5 | 154.83 | 76.67 | 0 | 109.5 | 394.67 |
+| diverse_parent | 7999.5 | 268.5 | 124.17 | 144.33 | 1679.5 | 71.5 | 387.33 |
+
+**Ερμηνεία:** η παραγωγή αλλάζει όντως το frontier (`equal_plain=0` για random/diverse σε όλα τα seeds), αλλά αποκτά πολύ λιγότερες μοναδικές υπογραφές ανά AST-work. Οι stochastic generators συνθέτουν συχνά μεγάλα ASTs, καταναλώνοντας τον ίδιο περίπου προϋπολογισμό με 4–6 φορές λιγότερα attempts. Ο στόχος recall improvement απέτυχε και στις δύο οικογένειες. Το `diverse_parent` επιβαρύνεται με μη χρεωμένο στο AST-work overhead Hamming distance και δεν υπερτερεί του `random_parent`.
+
+**Μεθοδολογικές επιφυλάξεις:** το E19 παράγει target-blind candidates αλλά οι επιλογές γονέων έχουν διαφορετική RNG consumption. AST-work δεν περιλαμβάνει CPU για filtering, sampling και distance evaluations. Δεν υπάρχουν ανεξάρτητα replication seeds, seed-cluster intervals ή ελεγχόμενο cost-matched ablation του Hamming heuristic. Δεν συμπεραίνουμε ότι semantic diversification γενικώς δεν λειτουργεί.
+
+**Gate:** tests PASS, diagnostic diversification PASS, recall improvement **FAIL**, E12 autonomous acceptance **NO-GO**. Επόμενο προτεινόμενο βήμα E20: χαμηλού κόστους bounded-depth synthesis/portfolio με προδιαγεγραμμένη κατανομή budget, explicit πραγματικό AST cost και πλήρες κόστος επιλογής candidates. Οι κανόνες πρέπει να επιλεγούν χωρίς χρήση των E19 test labels και να αξιολογηθούν σε νέα held-out seeds.
