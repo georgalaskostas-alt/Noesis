@@ -3,7 +3,7 @@
 **Τελευταία ενημέρωση:** 2026-12-07  
 **Repository:** `georgalaskostas-alt/Noesis`  
 **Branch εργασίας:** `research/e06-program-synthesis`  
-**Τρέχον ορόσημο:** E20 — Budget-Efficient Synthesis (committed, execution pending)
+**Τρέχον ορόσημο:** E20 — Budget-Efficient Synthesis (255 tests OK, benchmark completed; recall improvement FAIL)
 
 > **Κανόνας αξιοπιστίας:** Διαχωρίζουμε (A) κώδικα που υπάρχει στο GitHub, (B) ελέγχους που εκτελέστηκαν και αναφέρθηκαν, (C) πειραματικά ευρήματα, (D) μη επαληθευμένους ισχυρισμούς. Δεν θεωρούμε «επιτυχία» την ύπαρξη ενός αρχείου ή το πέρασμα unit tests από μόνο του.
 
@@ -27,6 +27,7 @@
 | E17 | Cost-Aware Search | **Εκτελέστηκε μετά το infinite-loop fix**: 240 tests OK, Plain ξεπερνά όλες τις macro/adaptive πολιτικές σε shifted και bitvector· recall improvement FAIL |
 | E18 | Generator Architecture | **Εκτελέστηκε**: 245 tests OK, cost_ordered και plain ισοδύναμα στις μετρήσεις, learned μία απώλεια bitvector· recall gain FAIL |
 | E19 | Semantic Frontier Diversification | **Εκτελέστηκε**: 250 tests OK· νέες signatures αλλά μεγάλη πτώση recall και semantic novelty/work· FAIL |
+| E20 | Budget-Efficient Synthesis | **Εκτελέστηκε**: 255 tests OK· random portfolio unique signatures 440→449 αλλά recall χαμηλότερο σε shifted/bitvector· recall FAIL |
 
 ### E10.5 — καταγεγραμμένα αποτελέσματα
 
@@ -416,6 +417,7 @@
 
 | Ημερομηνία | Αλλαγή | Επαλήθευση |
 |---|---|---|
+| 2026-12-07 | E20: 255 tests OK; random portfolio +9 unique signatures, χειρότερο target recall | Mac benchmark· novelty PASS / recall FAIL |
 | 2026-12-07 | E19: 250 tests OK· random/diverse frontiers διαφορετικά αλλά πολύ χειρότερο recall, plain καλύτερο | Mac benchmark· diversification PASS / recall improvement FAIL |
 | 2026-11-22 | E18: 245 tests OK; cost_ordered ταυτόσημα aggregate metrics με plain, learned lost 1 bitvector, κανένα gain | Mac benchmark· diagnostic PASS / recall gain FAIL |
 | 2026-11-22 | E18: cost-ordered generator + expanded-cost macro controls | Commits b5d24b5, 124e1b6· execution pending |
@@ -476,8 +478,34 @@
 
 ### E20 — Budget-Efficient Synthesis (2026-12-07)
 
-- Code `d50bca8`, tests `1c7a1ee`. Εκτέλεση εκκρεμεί.
+- Code `d50bca8`, tests `1c7a1ee`. Ο χρήστης εκτέλεσε **255 tests OK σε 1.891s** και ολοκλήρωσε το benchmark.
 - Plain έναντι portfolio_random και portfolio_diverse: κοινό deterministic prefix με 80% του AST-work cap, exploration στο υπόλοιπο πραγματικό budget, max expanded AST cost 9 για exploratory candidates. Cheapest representative replacement, shared semantic dictionary.
 - Seeds 21000–21005, 8000 AST-work, 2000 attempts. Paired recall, new/lost targets και signatures, wall-clock search time, distance checks. Training cost excluded. Random/diverse use same sampling rule, different partner selection; trajectories may diverge.
 - 80/20 split και cap 9 είναι προδιαγεγραμμένες exploratory επιλογές, όχι validated optimum. Δεν υπάρχει independent replication ή formal risk guarantee. E12 NO-GO.
-- Output `results_e20_budget_efficient.json`. Tests/benchmark pending.
+- Output `results_e20_budget_efficient.json` επιβεβαιώθηκε από το Terminal. Το πλήρες JSON δεν έχει ελεγχθεί ανεξάρτητα. Benchmark completed· recall gain FAIL.
+
+
+### E20 — Αποτελέσματα Terminal (2026-12-07)
+
+**Πηγή:** αναφερθείσα έξοδος του χρήστη: `Ran 255 tests in 1.891s — OK`, επιτυχής ολοκλήρωση `run_e20_budget_efficient.py`, και `Full results: results_e20_budget_efficient.json`. Χωρίς ανεξάρτητο rerun ή επιθεώρηση του πλήρους JSON.
+
+| Family | Policy | Recall | New vs plain | Lost vs plain |
+|---|---|---:|---:|---:|
+| shifted | plain | 0.3667 | 0 | 0 |
+| shifted | portfolio_random | 0.3278 | 3 | 10 |
+| shifted | portfolio_diverse | 0.3222 | 1 | 9 |
+| bitvector_grammar | plain | 0.5500 | 0 | 0 |
+| bitvector_grammar | portfolio_random | 0.5278 | 3 | 7 |
+| bitvector_grammar | portfolio_diverse | 0.5111 | 0 | 7 |
+
+| Policy | Mean work | Attempts | Unique | Duplicates | Base work | Explore attempts | Hamming checks | Seconds | New signatures | Lost signatures |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| plain | 7995 | 1471 | 440 | 1031 | 7995 | 0 | 0 | 0.001477 | 0 | 0 |
+| portfolio_random | 7999.666667 | 1406 | 449 | 957 | 6399 | 201 | 0 | 0.00498 | 67.333333 | 58.333333 |
+| portfolio_diverse | 7999.666667 | 1409.5 | 404.166667 | 1005.333333 | 6399 | 204.5 | 1304.333333 | 0.005003 | 23.833333 | 59.666667 |
+
+**Συμπέρασμα:** Random portfolio αυξάνει τις unique Boolean signatures κατά μέσο όρο +9 (+2.05%) με ~ίσο AST-work, αλλά χάνει περισσότερα target hits από όσα κερδίζει και στις δύο οικογένειες. Diverse portfolio υπολείπεται και σε signatures και σε recall. Τα timings μικρής διάρκειας είναι exploratory, χωρίς repeated timing / CI.
+
+**Source inspection:** E20 `frontier()` uses a shared dictionary `programs` και deterministic prefix 80%, followed by stochastic sampling. Το budget/attempt cap εφαρμόζεται και στους δύο βρόχους. Το `seconds` καλύπτει την παραγωγή frontier, όχι training/target scoring. Στο `portfolio_random` η επιλογή από sample 8 candidates δεν είναι ομοιόμορφο random από *όλο* το feasible set υπό απαραίτητα ίδια κατανάλωση RNG με diverse· χρειάζεται controlled ablation. Το fixed 80/20 split δεν είναι tuned σε validation data. Σύγκριση plain vs portfolio αλλάζει ταυτόχρονα την κατανομή work και τον search policy· δεν απομονώνει αιτιώδη αποτελέσματα.
+
+**Gate:** 255 tests PASS, exploration/unique gain PASS μόνο για random, recall improvement **FAIL**. E12 autonomous acceptance **NO-GO**. Πριν από νέο adaptive policy, προτεραιότητα σε strict held-out evaluation, seed-cluster intervals, και analysis της κατανομής target AST cost / semantic coverage. Δεν ισχυριζόμαστε γενίκευση.
