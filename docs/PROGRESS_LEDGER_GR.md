@@ -3,7 +3,7 @@
 **Τελευταία ενημέρωση:** 2026-12-07  
 **Repository:** `georgalaskostas-alt/Noesis`  
 **Branch εργασίας:** `research/e06-program-synthesis`  
-**Τρέχον ορόσημο:** E20 — Budget-Efficient Synthesis (255 tests OK, benchmark completed; recall improvement FAIL)
+**Τρέχον ορόσημο:** E21 — Target Distribution & Frontier Audit (committed, execution pending)
 
 > **Κανόνας αξιοπιστίας:** Διαχωρίζουμε (A) κώδικα που υπάρχει στο GitHub, (B) ελέγχους που εκτελέστηκαν και αναφέρθηκαν, (C) πειραματικά ευρήματα, (D) μη επαληθευμένους ισχυρισμούς. Δεν θεωρούμε «επιτυχία» την ύπαρξη ενός αρχείου ή το πέρασμα unit tests από μόνο του.
 
@@ -509,3 +509,12 @@
 **Source inspection:** E20 `frontier()` uses a shared dictionary `programs` και deterministic prefix 80%, followed by stochastic sampling. Το budget/attempt cap εφαρμόζεται και στους δύο βρόχους. Το `seconds` καλύπτει την παραγωγή frontier, όχι training/target scoring. Στο `portfolio_random` η επιλογή από sample 8 candidates δεν είναι ομοιόμορφο random από *όλο* το feasible set υπό απαραίτητα ίδια κατανάλωση RNG με diverse· χρειάζεται controlled ablation. Το fixed 80/20 split δεν είναι tuned σε validation data. Σύγκριση plain vs portfolio αλλάζει ταυτόχρονα την κατανομή work και τον search policy· δεν απομονώνει αιτιώδη αποτελέσματα.
 
 **Gate:** 255 tests PASS, exploration/unique gain PASS μόνο για random, recall improvement **FAIL**. E12 autonomous acceptance **NO-GO**. Πριν από νέο adaptive policy, προτεραιότητα σε strict held-out evaluation, seed-cluster intervals, και analysis της κατανομής target AST cost / semantic coverage. Δεν ισχυριζόμαστε γενίκευση.
+
+
+### E21 — Target Distribution & Frontier Audit (2026-12-07)
+
+- Code `717f508`, tests `d870d8d`. Εκτέλεση εκκρεμεί.
+- Frozen E20 policies, seeds 22000–22011, 30 targets ανά family/seed, 8000 AST-work / 2000 attempts. Frontier generation πριν την πρόσβαση στα targets.
+- Post-hoc strata: source AST cost, Boolean support (essential variables), truth-table popcount, minimum semantic AST cost through exhaustive cost-7 enumeration (right-censored >7). Oracle diagnostic only, never used in search.
+- Paired seed-cluster bootstrap 2000 draws for recall differences vs plain, exploratory 95% percentile intervals. Report distinct Boolean targets. Fresh seed IDs do not ensure semantic disjointness. Bitvector grammar scored as Boolean membership, not actual 8-bit execution. No multiplicity correction; oracle compute excluded from search budget.
+- Output `results_e21_target_audit.json`. Tests and benchmark pending. E12 NO-GO.
