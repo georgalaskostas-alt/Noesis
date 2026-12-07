@@ -3,7 +3,7 @@
 **Τελευταία ενημέρωση:** 2026-12-07  
 **Repository:** `georgalaskostas-alt/Noesis`  
 **Branch εργασίας:** `research/e06-program-synthesis`  
-**Τρέχον ορόσημο:** E19 — Semantic Frontier Diversification (250 tests OK, benchmark completed, recall improvement FAIL)
+**Τρέχον ορόσημο:** E20 — Budget-Efficient Synthesis (committed, execution pending)
 
 > **Κανόνας αξιοπιστίας:** Διαχωρίζουμε (A) κώδικα που υπάρχει στο GitHub, (B) ελέγχους που εκτελέστηκαν και αναφέρθηκαν, (C) πειραματικά ευρήματα, (D) μη επαληθευμένους ισχυρισμούς. Δεν θεωρούμε «επιτυχία» την ύπαρξη ενός αρχείου ή το πέρασμα unit tests από μόνο του.
 
@@ -472,3 +472,12 @@
 **Μεθοδολογικές επιφυλάξεις:** το E19 παράγει target-blind candidates αλλά οι επιλογές γονέων έχουν διαφορετική RNG consumption. AST-work δεν περιλαμβάνει CPU για filtering, sampling και distance evaluations. Δεν υπάρχουν ανεξάρτητα replication seeds, seed-cluster intervals ή ελεγχόμενο cost-matched ablation του Hamming heuristic. Δεν συμπεραίνουμε ότι semantic diversification γενικώς δεν λειτουργεί.
 
 **Gate:** tests PASS, diagnostic diversification PASS, recall improvement **FAIL**, E12 autonomous acceptance **NO-GO**. Επόμενο προτεινόμενο βήμα E20: χαμηλού κόστους bounded-depth synthesis/portfolio με προδιαγεγραμμένη κατανομή budget, explicit πραγματικό AST cost και πλήρες κόστος επιλογής candidates. Οι κανόνες πρέπει να επιλεγούν χωρίς χρήση των E19 test labels και να αξιολογηθούν σε νέα held-out seeds.
+
+
+### E20 — Budget-Efficient Synthesis (2026-12-07)
+
+- Code `d50bca8`, tests `1c7a1ee`. Εκτέλεση εκκρεμεί.
+- Plain έναντι portfolio_random και portfolio_diverse: κοινό deterministic prefix με 80% του AST-work cap, exploration στο υπόλοιπο πραγματικό budget, max expanded AST cost 9 για exploratory candidates. Cheapest representative replacement, shared semantic dictionary.
+- Seeds 21000–21005, 8000 AST-work, 2000 attempts. Paired recall, new/lost targets και signatures, wall-clock search time, distance checks. Training cost excluded. Random/diverse use same sampling rule, different partner selection; trajectories may diverge.
+- 80/20 split και cap 9 είναι προδιαγεγραμμένες exploratory επιλογές, όχι validated optimum. Δεν υπάρχει independent replication ή formal risk guarantee. E12 NO-GO.
+- Output `results_e20_budget_efficient.json`. Tests/benchmark pending.
