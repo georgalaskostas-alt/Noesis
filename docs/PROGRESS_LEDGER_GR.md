@@ -3,7 +3,7 @@
 **Τελευταία ενημέρωση:** 2026-12-07  
 **Repository:** `georgalaskostas-alt/Noesis`  
 **Branch εργασίας:** `research/e06-program-synthesis`  
-**Τρέχον ορόσημο:** E21 — Target Distribution & Frontier Audit (260 tests OK, diagnostic completed)
+**Τρέχον ορόσημο:** E22 — Semantic Pruning (committed, execution pending)
 
 > **Κανόνας αξιοπιστίας:** Διαχωρίζουμε (A) κώδικα που υπάρχει στο GitHub, (B) ελέγχους που εκτελέστηκαν και αναφέρθηκαν, (C) πειραματικά ευρήματα, (D) μη επαληθευμένους ισχυρισμούς. Δεν θεωρούμε «επιτυχία» την ύπαρξη ενός αρχείου ή το πέρασμα unit tests από μόνο του.
 
@@ -529,3 +529,11 @@
 - Combined plain support 0: 23/23, 1:17/17, 2:110/110, 3:162/297, 4:0/273. Minimum semantic cost 1–5:177/177, 6:135/141, 7:0/67, >7:0/335. Cost oracle censored above 7.
 - Portfolio sacrifices cost-6 coverage for sparse higher-cost gains. E21 diagnostic PASS; E20 policy recall regression replicated. E12 autonomous acceptance NO-GO.
 - Proposed E22: deterministic semantic deduplication/pruning before AST construction, charge all considered candidates and measure repeated wall time; verify complete low-cost layers and support-4 recall on fresh seeds. No target access during generation. Compare under both original AST-work and actual compute metrics; do not claim equivalence of budgets.
+
+
+### E22 — Semantic Pruning (2026-12-07)
+
+- Code `b302185`, tests `15e18c3`. Εκτέλεση εκκρεμεί.
+- Lazy cost-layer enumeration, plain control, precheck_same_charge, precheck_discount. Semantic duplicate check before AST construction. Same-charge frontier equality and legacy baseline equality tests. Discount charges duplicate offers 1 unit, novel offers expanded AST cost; not equivalent to original AST-work budget.
+- Seeds 23000–23011, 720 targets, 8000 proxy units, 2000 accepted offers, max cost 9. 21 repeated timings per policy, median; plain also precomputes signatures, not legacy timing. Counts exclude rejected terminal offer and loop overhead; wall time includes them. Oracle checks complete layers through cost 7. Support-4 recall and paired seed bootstrap.
+- No target access during enumeration. Synthetic Boolean membership only; no independent execution yet. Output results_e22_semantic_pruning.json. E12 NO-GO.
