@@ -559,3 +559,16 @@
 - Conclusion: attempt cap is binding at 2000, proxy budget binds at ~3953 offers, no gains from caps above 4000 at same budget. Conditional expansion PASS; high-order support remains low (8/269). Complete layer remains 6. E12 autonomous acceptance NO-GO.
 - Caveats: fresh seed IDs do not ensure semantic independence, no multiplicity correction, deterministic frontier makes target-level gains across this benchmark non-independent; latency measured with fixed cap order; proxy charges are not CPU-equivalent; only Boolean membership for bitvector grammar; E23 result JSON still local to Mac mini.
 - Next: E24 should vary proxy work budget under cap sufficiently high, record completed layers and first support-4 coverage, compare AST work / timings and test strict budget accounting. Avoid overclaiming generalization.
+
+
+### E24 — Budget Scaling: Mac mini results (2026-12-14)
+
+- Terminal output: 270 unit tests OK in 1.478s; experiment completed; local `results_e24_budget_scaling.json` ~232 KB. Full JSON not independently inspected or committed; results are reported by user.
+- Fresh seeds 25000–25011; 360 synthetic targets per family, 21 time trials per budget. `precheck_discount`; budget sweep 8k/16k/32k/64k/128k; attempt cap 128000; max_cost 9.
+- Unique signatures 798/1522/2604/4380/4500; completed_cost 6/7/8/8/9; work 7995/16000/31992/64000/66068; attempts 3953/6985/15175/32975/34083; median seconds 0.000996667/0.001847/0.003670125/0.007491916/0.007656417.
+- Shifted recall 139/360 (38.61%), 179/360 (49.72%), 237/360 (65.83%), 264/360 (73.33%), 264/360. Support-4 hits 1/188,18/188,65/188,92/188,92/188.
+- Bitvector grammar recall 240/360 (66.67%),288/360 (80.00%),311/360 (86.39%),322/360 (89.44%),322/360. Support-4 hits 8/100,31/100,52/100,63/100,63/100. No baseline hits lost across sweep.
+- All oracle completeness checks reported true up to cost 7. Cost layers 8–9 were NOT independently checked against oracle. `completed_cost=9` means code finished traversal of its own generated frontier, not full semantic completeness for all programs of size 9.
+- The 128k run ends early at work 66068 because max_cost=9, not because of budget/attempt cap; max_cost ceiling is the next explicit bottleneck.
+- Limitation: target distribution is synthetic, fixed deterministic frontier repeated across seeds, Boolean-membership semantics for bitvector grammar, bootstrap intervals exploratory, no independent generalization or autonomous acceptance; E12 remains NO-GO.
+- Next: a controlled max_cost sweep (9/10/11) with budget and attempt cap safeguards, explicit resource reporting, and complete-layer verification at least through cost 7, ideally independent oracle for added layers if tractable. Check whether frontier actually expands at cost 10/11 and whether support-4 recall increases; investigate semantic representability ceiling vs target distribution. Avoid uncontrolled combinatorial blow-up.
