@@ -594,3 +594,15 @@
 - Minimum cost histogram: 1:6, 2:4, 3:18, 4:42, 5:84, 6:324, 7:415, 8:1483, 9:2124, 10:5764, 11:7217. Covered by support 0:2, 1:8, 2:60, 3:872, 4:16539. Uncovered: support 4 only, 48055. Thus all support <=3 truth tables are present by cost 11.
 - Scope: Boolean truth tables on four variables, fixed constructors AND/OR/XOR/NOT/constants and AST-cost definition. Independent implementation shares grammar semantics, not an external proof of arbitrary-program synthesis. E12 autonomous acceptance still NO-GO.
 - Research decision: E26 within-grammar semantic correctness PASS. Next: targeted study of complexity/support-4 uncovered functions and resource scaling and independent semantic benchmarks; do not generalize to true 8-bit bitvector execution.
+
+
+### E27 — Exhaustive Complexity Frontier Census (Mac mini, 2026-12-14)
+
+- User terminal: 279 tests OK (2.230 s), `results_e27_complexity_frontier.json` generated locally (~5.2 MB). Full row-level JSON not independently inspected or committed; stdout summary inspected.
+- Exhaustive support-4 census without sampling: 64,594 targets; 16,539 represented with minimum AST cost <=11; 48,055 right-censored (true minimal AST cost >11 in the audited Boolean grammar).
+- Algebraic degree strata: degree1=2/2 (100%), degree2=1256/1616 (77.72%), degree3=8390/30208 (27.77%), degree4=6891/32768 (21.03%).
+- Nonlinearity strata coverage: 0=2/2, 1=380/512 (74.22%), 2=2398/3328 (72.06%), 3=4687/17920 (26.16%), 4=6600/27600 (23.91%), 5=1824/14336 (12.72%), 6=648/896 (72.32%); nonmonotone relationship.
+- ANF term count coverage: terms 1-3=100%; 4=93.34%; 5=71.28%; 6=44.40%; 7=25.38%; 8=16.47%; 9=12.49%; 10=11.28%; 11=10.26%; then increases 12=13.74%, 13=23.93%, 14=37.5%, 15=68.75%, 16=100%. Thus term count alone is nonmonotonic and cannot proxy minimum AST cost.
+- Hamming weight 1 and 15 both 100% covered, weight 7=17.43%, weight 9=16.66%, and weight 8=26.74%. Compositional/Boolean symmetry may explain descriptive trends but not causally verified.
+- Observed cost means computed *only for covered functions*; do not treat as true means of all bins due to right censoring. Study concerns 4-variable Boolean truth tables, not genuine bitvector semantics.
+- Decision: E27 diagnostic PASS; prioritize controlled E28 comparisons of algebraic factorization, Shannon cofactoring, and compositional reuse with a common cost model, executable witnesses, and exact truth-table checks; use held-out stratified target comparisons and avoid confusing compression with reduced AST cost.
