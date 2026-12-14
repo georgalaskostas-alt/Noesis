@@ -546,3 +546,16 @@
 - Shifted recall 119/360 for all; bitvector grammar 193/360 plain and same-charge, 208/360 discount (+15, no losses), paired delta interval [0.025,0.05833]. Support-4 0/267 across families. Boolean membership only.
 - Same-charge equivalence and construction efficiency PASS; discount partial recall gain PASS, support-4 FAIL. Timings exploratory, proxy budgets not equivalent. E12 NO-GO.
 - Proposed E23: isolate attempt cap with target-blind cap sweep, report complete layers, actual time, semantic checks and AST work; preserve E22 configuration and use fresh evaluation seeds. No claim of independent semantic holdout.
+
+
+### E23 — Attempt-Cap Scaling: Mac mini results (2026-12-14)
+
+- Terminal: 268 tests OK in 1.389s; benchmark completed, output `results_e23_attempt_scaling.json` 231K. Full JSON not independently inspected or committed; results are reported by the user.
+- Fixed discount proxy budget 8000 and E22 frontier implementation; cap sweep [2000,4000,8000,16000,32000], seeds 24000–24011, 360 targets per family, 21 repeated timing runs per cap.
+- Cap 2000: attempts 2000, work 4410, unique 526, constructed 526, AST-work 2936, complete layer 6, median 0.00051925s.
+- Caps 4000–32000: attempts 3953, work 7995, unique 798, constructed 798, AST-work 4840, complete layer 6, median approximately 0.00100s; budget now binds.
+- Shifted recall 116/360 (0.32222) → 148/360 (0.41111); +32 hits, 0 lost; support-4 0/174 → 1/174; seed-cluster exploratory delta interval [0.06111,0.11667].
+- Bitvector grammar recall 222/360 (0.61667) → 244/360 (0.67778); +22 hits, 0 lost; support-4 0/95 → 7/95; exploratory delta interval [0.04167,0.07778].
+- Conclusion: attempt cap is binding at 2000, proxy budget binds at ~3953 offers, no gains from caps above 4000 at same budget. Conditional expansion PASS; high-order support remains low (8/269). Complete layer remains 6. E12 autonomous acceptance NO-GO.
+- Caveats: fresh seed IDs do not ensure semantic independence, no multiplicity correction, deterministic frontier makes target-level gains across this benchmark non-independent; latency measured with fixed cap order; proxy charges are not CPU-equivalent; only Boolean membership for bitvector grammar; E23 result JSON still local to Mac mini.
+- Next: E24 should vary proxy work budget under cap sufficiently high, record completed layers and first support-4 coverage, compare AST work / timings and test strict budget accounting. Avoid overclaiming generalization.
