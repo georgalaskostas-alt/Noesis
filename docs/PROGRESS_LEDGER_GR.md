@@ -572,3 +572,15 @@
 - The 128k run ends early at work 66068 because max_cost=9, not because of budget/attempt cap; max_cost ceiling is the next explicit bottleneck.
 - Limitation: target distribution is synthetic, fixed deterministic frontier repeated across seeds, Boolean-membership semantics for bitvector grammar, bootstrap intervals exploratory, no independent generalization or autonomous acceptance; E12 remains NO-GO.
 - Next: a controlled max_cost sweep (9/10/11) with budget and attempt cap safeguards, explicit resource reporting, and complete-layer verification at least through cost 7, ideally independent oracle for added layers if tractable. Check whether frontier actually expands at cost 10/11 and whether support-4 recall increases; investigate semantic representability ceiling vs target distribution. Avoid uncontrolled combinatorial blow-up.
+
+
+### E25 — AST Cost Ceiling Expansion (reported 2026-12-14)
+
+- Mac mini terminal: 273 tests OK in 1.676 s; E25 JSON produced locally (`results_e25_depth_expansion.json`, 189 KB). Full JSON was not uploaded or independently audited.
+- E25 12 synthetic evaluation seeds 26000–26011, 360 targets per family; cost ceilings 9/10/11, budget 1,000,000 discounted proxy units and attempt cap 1,000,000.
+- Unique Boolean truth tables: 4500 / 10264 / 17481 (out of 65536), work: 66068 / 179822 / 387728, attempts: 34083 / 95961 / 231697, AST-work 36485 / 94125 / 173512, median seconds .007971375 / .020565750 / .046676958. All three completed their configured ceiling; neither cap binds.
+- Shifted recall: 277/360 (76.944%), 302/360 (83.889%), 328/360 (91.111%). Support-4: 104/186 (55.91%), 128/186 (68.82%), 154/186 (82.80%).
+- Bitvector grammar recall: 313/360 (86.944%), 341/360 (94.722%), 355/360 (98.611%). Support-4: 57/104 (54.81%), 85/104 (81.73%), 99/104 (95.19%). All frontier comparisons nested, zero lost baseline hits.
+- Cost 11 coverage of entire Boolean four-input space: 17481/65536 = 26.675%. This is coverage of truth tables only, not universal program synthesis or true 8-bit bitvector semantics.
+- Oracle independently checks complete layers only to cost 7; `completed_cost=11` is internal traversal completion not external completeness proof for cost 8–11. The search uses semantic deduplication and representative-only construction, which must be audited for completeness/shortest-cost guarantees at higher costs.
+- Interpretation: Strong within-grammar synthetic frontier expansion; no E12 autonomous acceptance improvement proven (NO-GO). Fresh seeds are not guaranteed semantic holdout. Next highest-value step is semantic audit of unseen truth tables and independent oracle/cost minimality checks before simply increasing max_cost.
