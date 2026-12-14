@@ -537,3 +537,12 @@
 - Lazy cost-layer enumeration, plain control, precheck_same_charge, precheck_discount. Semantic duplicate check before AST construction. Same-charge frontier equality and legacy baseline equality tests. Discount charges duplicate offers 1 unit, novel offers expanded AST cost; not equivalent to original AST-work budget.
 - Seeds 23000–23011, 720 targets, 8000 proxy units, 2000 accepted offers, max cost 9. 21 repeated timings per policy, median; plain also precomputes signatures, not legacy timing. Counts exclude rejected terminal offer and loop overhead; wall time includes them. Oracle checks complete layers through cost 7. Support-4 recall and paired seed bootstrap.
 - No target access during enumeration. Synthetic Boolean membership only; no independent execution yet. Output results_e22_semantic_pruning.json. E12 NO-GO.
+
+
+### E22 — Αποτελέσματα Mac mini (2026-12-14)
+
+- User terminal: 266 tests OK (1.325s), benchmark completed, JSON 197K; no independent rerun or full JSON inspection.
+- Plain / same-charge / discount: unique 440/440/526, attempts 1471/1471/2000, AST-work 7995/2372/2936, median seconds 0.000889583/0.000448/0.000540833. Complete layers 5/5/6. Discount reaches attempt cap with proxy work 4410/8000.
+- Shifted recall 119/360 for all; bitvector grammar 193/360 plain and same-charge, 208/360 discount (+15, no losses), paired delta interval [0.025,0.05833]. Support-4 0/267 across families. Boolean membership only.
+- Same-charge equivalence and construction efficiency PASS; discount partial recall gain PASS, support-4 FAIL. Timings exploratory, proxy budgets not equivalent. E12 NO-GO.
+- Proposed E23: isolate attempt cap with target-blind cap sweep, report complete layers, actual time, semantic checks and AST work; preserve E22 configuration and use fresh evaluation seeds. No claim of independent semantic holdout.
