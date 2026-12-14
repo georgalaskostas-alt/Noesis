@@ -584,3 +584,13 @@
 - Cost 11 coverage of entire Boolean four-input space: 17481/65536 = 26.675%. This is coverage of truth tables only, not universal program synthesis or true 8-bit bitvector semantics.
 - Oracle independently checks complete layers only to cost 7; `completed_cost=11` is internal traversal completion not external completeness proof for cost 8–11. The search uses semantic deduplication and representative-only construction, which must be audited for completeness/shortest-cost guarantees at higher costs.
 - Interpretation: Strong within-grammar synthetic frontier expansion; no E12 autonomous acceptance improvement proven (NO-GO). Fresh seeds are not guaranteed semantic holdout. Next highest-value step is semantic audit of unseen truth tables and independent oracle/cost minimality checks before simply increasing max_cost.
+
+
+### E26 — Independent Semantic Completeness & Minimality Audit (Mac mini, 2026-12-14)
+
+- User-provided terminal output: 276 tests OK (1.712 s). `results_e26_completeness_audit.json` 2.6 KB generated locally; not independently downloaded/replayed.
+- E26 independent exact-size truth-table dynamic programming oracle (no global semantic pruning or production AST constructors) agrees with production frontier at every cumulative cost 1–11. All eleven layers: 0 missing and 0 extra functions. Minimality mismatches 0, `pass_audit=True`. Independent oracle generation time ~0.02834 s.
+- Cumulative oracle/production unique by cost: 1=6, 2=10, 3=28, 4=70, 5=154, 6=478, 7=893, 8=2376, 9=4500, 10=10264, 11=17481. Exact-size counts: 6, 6, 28, 52, 154, 394, 893, 2129, 4500, 9838, 17481.
+- Minimum cost histogram: 1:6, 2:4, 3:18, 4:42, 5:84, 6:324, 7:415, 8:1483, 9:2124, 10:5764, 11:7217. Covered by support 0:2, 1:8, 2:60, 3:872, 4:16539. Uncovered: support 4 only, 48055. Thus all support <=3 truth tables are present by cost 11.
+- Scope: Boolean truth tables on four variables, fixed constructors AND/OR/XOR/NOT/constants and AST-cost definition. Independent implementation shares grammar semantics, not an external proof of arbitrary-program synthesis. E12 autonomous acceptance still NO-GO.
+- Research decision: E26 within-grammar semantic correctness PASS. Next: targeted study of complexity/support-4 uncovered functions and resource scaling and independent semantic benchmarks; do not generalize to true 8-bit bitvector execution.
