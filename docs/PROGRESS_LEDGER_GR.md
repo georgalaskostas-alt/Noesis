@@ -3,7 +3,7 @@
 **Τελευταία ενημέρωση:** 2026-12-15  
 **Repository:** `georgalaskostas-alt/Noesis`  
 **Branch εργασίας:** `research/e06-program-synthesis`  
-**Τρέχον ορόσημο:** E28 — Compositional Synthesis (Mac mini run complete, 283 tests OK)
+**Τρέχον ορόσημο:** E29 — Hybrid Compositional Synthesis (execution pending)
 
 > **Κανόνας αξιοπιστίας:** Διαχωρίζουμε (A) κώδικα που υπάρχει στο GitHub, (B) ελέγχους που εκτελέστηκαν και αναφέρθηκαν, (C) πειραματικά ευρήματα, (D) μη επαληθευμένους ισχυρισμούς. Δεν θεωρούμε «επιτυχία» την ύπαρξη ενός αρχείου ή το πέρασμα unit tests από μόνο του.
 
@@ -623,3 +623,11 @@
 - Reported accumulated synthesis seconds: factor 0.01026267, Shannon 0.02105546, reuse 0.01140554; 893-entry library setup 0.00448971 sec excluded. Warm caches and different search work mean time comparisons are descriptive only.
 - Witness validation includes cost=AST node count, truth-table equality and per-input evaluation on all 16 Boolean assignments; sampled targets were from truth tables uncovered at cost <=11 in the E26 oracle. Thus factorization/Shannon produce valid programs for these *fully specified* targets, NOT observational learning from partial examples nor proof of minimum cost, real-world generalization, or real 8-bit bitvector synthesis.
 - Conclusion E28 within-benchmark constructive witness generation PASS; factorization has lower mean cost than Shannon among their common fully covered targets; reuse has limited coverage but smaller solutions on its successful subset. Next E29: paired per-target cost comparisons on common successes, combined minimum-cost policy, transparent library setup and warm/cold timing, additional stratified held-out seeds, and verify complete row JSON; E12 autonomous acceptance NO-GO.
+
+
+### E29 — Hybrid Compositional Synthesis (2026-12-15)
+
+- Code `3f2d589`, tests `bbf0bfb`, order-independent test fix `dfaf0a5`. Execution pending.
+- Three seeds 29000–29002, 120 targets per degree 2/3/4 per seed, 1080 distinct targets outside reconstructed default E28 sample and cost<=11 frontier. Not guaranteed disjoint from all earlier experiments. Full truth table supplied.
+- Validate all candidate witnesses; deterministic minimum cost selection with ties factor, Shannon, reuse. Paired savings on common successes, strict wins, threshold coverage and degree strata. Minimum among candidates guaranteed, not global optimum.
+- Warm per-seed caches vs per-target cold factor/Shannon caches, resident library in both; setup reported separately. Timing includes validation and summed component durations plus selection overhead, not end-to-end wall time. No independent execution or external replication. Output results_e29_hybrid.json exclusive create. E12 NO-GO.
