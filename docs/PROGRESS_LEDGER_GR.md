@@ -628,6 +628,14 @@
 ### E29 — Hybrid Compositional Synthesis (2026-12-15)
 
 - Code `3f2d589`, tests `bbf0bfb`, order-independent test fix `dfaf0a5`. Execution pending.
-- Three seeds 29000–29002, 120 targets per degree 2/3/4 per seed, 1080 distinct targets outside reconstructed default E28 sample and cost<=11 frontier. Not guaranteed disjoint from all earlier experiments. Full truth table supplied.
+- Original design requested three seeds 29000–29002, 120 targets per degree 2/3/4 per seed (1080); **not feasible for unique degree-2 targets** after E28 exclusion. E27 census has only 360 uncovered degree-2 tables, E28 excluded 120, leaving 240, whereas 360 new were requested. Fixed E29 uses a balanced per-degree quota across seeds, expected 80 degree-2 + 120 degree-3 + 120 degree-4 per seed (320/seed, **960 total**, pending runtime verification). Strictly distinct from reconstructed default E28 sample and from other E29 seeds; not necessarily from all earlier experiments. Full truth table supplied.
 - Validate all candidate witnesses; deterministic minimum cost selection with ties factor, Shannon, reuse. Paired savings on common successes, strict wins, threshold coverage and degree strata. Minimum among candidates guaranteed, not global optimum.
 - Warm per-seed caches vs per-target cold factor/Shannon caches, resident library in both; setup reported separately. Timing includes validation and summed component durations plus selection overhead, not end-to-end wall time. No independent execution or external replication. Output results_e29_hybrid.json exclusive create. E12 NO-GO.
+
+
+### E29 — Fix finite-stratum oversampling (2026-12-15)
+
+- User remote Mac mini `git pull` completed, all 287 tests passed (2.598 s), but the main E29 benchmark crashed in `random.sample` with `ValueError: Sample larger than population or is negative` at seed-dependent sampling. No E29 benchmark results or output JSON were reported.
+- Root cause: degree-2 uncovered population 360, 120 reconstructed E28 targets excluded, leaving only 240 unique degree-2 tables for three E29 seeds. Requested 3×120=360 distinct degree-2 targets impossible. Original E29 small unit tests used n_per_degree=2 and missed this boundary.
+- Implementation fix commit `76ef672`: compute fixed feasible per-degree quotas before benchmark; fail explicitly if no target in a degree; add `sampling` metadata and stdout; expected 3×(80 degree2 + 120 degree3 + 120 degree4)=960 distinct E29 targets instead of claimed 1080. No repeated targets, and degree distribution is no longer equal; macro averaged metrics must account for this. Regression tests commit `9369d54` cover quota bound, per-seed disjointness and explicit oversampling failure.
+- After fix execution pending; 289 expected tests, benchmark result yet to be verified on Mac mini. No autonomous acceptance claim; E12 remains NO-GO.
