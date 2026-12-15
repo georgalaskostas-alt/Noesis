@@ -1,9 +1,13 @@
 import unittest
-from run_e28_compositional import factor,shannon,reuse,validate,run
+from run_e28_compositional import factor,shannon,reuse,validate,run,evaluate
 from run_e27_complexity_frontier import anf
-from noesis_synth import enumerate_programs
+from noesis_synth import enumerate_programs,var,binary
 
 class E28Tests(unittest.TestCase):
+    def test_xor_not_parsed_as_variable(self):
+        p=binary("xor",var(0),var(1))
+        self.assertEqual([evaluate(p,x) for x in range(4)],[0,1,1,0])
+        self.assertTrue(validate(p,p.table))
     def test_witnesses(self):
         for t in (0,65535,0xAAAA,0x6996,0x8000,0x1234,0xBEEF):
             self.assertTrue(validate(factor(tuple(anf(t))),t))
