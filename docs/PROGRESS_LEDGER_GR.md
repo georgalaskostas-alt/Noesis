@@ -1,9 +1,9 @@
 # NOESIS — Ζωντανό μητρώο προόδου / Research Progress Ledger
 
-**Τελευταία ενημέρωση:** 2026-12-07  
+**Τελευταία ενημέρωση:** 2026-12-15  
 **Repository:** `georgalaskostas-alt/Noesis`  
 **Branch εργασίας:** `research/e06-program-synthesis`  
-**Τρέχον ορόσημο:** E22 — Semantic Pruning (committed, execution pending)
+**Τρέχον ορόσημο:** E28 — Compositional Synthesis (Mac mini run complete, 283 tests OK)
 
 > **Κανόνας αξιοπιστίας:** Διαχωρίζουμε (A) κώδικα που υπάρχει στο GitHub, (B) ελέγχους που εκτελέστηκαν και αναφέρθηκαν, (C) πειραματικά ευρήματα, (D) μη επαληθευμένους ισχυρισμούς. Δεν θεωρούμε «επιτυχία» την ύπαρξη ενός αρχείου ή το πέρασμα unit tests από μόνο του.
 
@@ -613,3 +613,13 @@
 - User remote Mac mini GitHub pull to f6ef23b succeeded. Test suite: 282 tests run, three errors: test_benchmark, test_reuse, test_witnesses. All fail at E28 `evaluate()` because `p.op.startswith("x")` incorrectly treats `xor` as a variable and attempts `int("or")`. Subsequent benchmark command did NOT run due to shell `set -e`.
 - Fix commit `9c85052`: restrict variable recognition to x0,x1,x2,x3. Regression test commit `5adcdc4`: test_xor_not_parsed_as_variable. These commits have not yet been rerun on Mac mini; no claim of tests passing after fix.
 - Next: git pull and execute all tests before selected E28 benchmark; confirm no conflicting result JSON before running because E28 uses exclusive-create and fails if output exists. E12 autonomous acceptance NO-GO.
+
+
+### E28 — Επιβεβαιωμένα αποτελέσματα Mac mini (2026-12-15)
+
+- Μετά το fix `9c85052` και regression test `5adcdc4`: user terminal `Ran 283 tests in 2.358s`, `OK`. E28 benchmark ολοκληρώθηκε (`===== COMPLETE =====`), το τοπικό αρχείο `experiments/e06/results_e28_compositional.json` δημιουργήθηκε, 113 KB. Δεν έχει επιθεωρηθεί το row-level JSON ή γίνει ανεξάρτητο rerun.
+- E28 εξετάζει 360 επιλεγμένα συνθετικά 4-variable Boolean truth-table targets, stratified across algebraic degrees (όχι population-weighted): factorization 360/360, Shannon 360/360, library XOR reuse 238/360 (66.11%).
+- AST costs **μόνο επί επιτυχών προγραμμάτων**: factor mean 21.6667, Shannon 27.2333, reuse 13.10084. <=15: factor 38, Shannon 1, reuse 238. <=21: factor 206, Shannon 35, reuse 238. Reuse 122 missing, so mean-cost comparisons biased by different coverage.
+- Reported accumulated synthesis seconds: factor 0.01026267, Shannon 0.02105546, reuse 0.01140554; 893-entry library setup 0.00448971 sec excluded. Warm caches and different search work mean time comparisons are descriptive only.
+- Witness validation includes cost=AST node count, truth-table equality and per-input evaluation on all 16 Boolean assignments; sampled targets were from truth tables uncovered at cost <=11 in the E26 oracle. Thus factorization/Shannon produce valid programs for these *fully specified* targets, NOT observational learning from partial examples nor proof of minimum cost, real-world generalization, or real 8-bit bitvector synthesis.
+- Conclusion E28 within-benchmark constructive witness generation PASS; factorization has lower mean cost than Shannon among their common fully covered targets; reuse has limited coverage but smaller solutions on its successful subset. Next E29: paired per-target cost comparisons on common successes, combined minimum-cost policy, transparent library setup and warm/cold timing, additional stratified held-out seeds, and verify complete row JSON; E12 autonomous acceptance NO-GO.
