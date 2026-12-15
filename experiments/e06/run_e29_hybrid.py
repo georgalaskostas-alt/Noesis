@@ -25,10 +25,27 @@ def select(t,library,cold=False):
     overhead=perf_counter()-start
     return candidates,winner,times,overhead
 
+def balanced_quotas(strata,excluded,seed_count,requested):
+    """Fixed per-degree quotas, feasible across all seeds without replacement."""
+    if seed_count<1 or requested<1:
+        raise ValueError("invalid sampling configuration")
+    available={d:sum(t not in excluded for t in ts) for d,ts in strata.items()}
+    quotas={d:min(requested,count//seed_count) for d,count in available.items()}
+    if not quotas or any(q<1 for q in quotas.values()):
+        raise ValueError("insufficient disjoint targets for at least one degree")
+    return quotas,available
+
 def sample(strata,seed,n,excluded):
     rng=Random(seed)
-    return [(d,t) for d,ts in strata.items()
-            for t in rng.sample([t for t in ts if t not in excluded],n)]
+    sampled=[]
+    for d,ts in strata.items():
+        required=n[d] if isinstance(n,dict) else n
+        candidates=[t for t in ts if t not in excluded]
+        if required<1 or required>len(candidates):
+            raise ValueError("insufficient targets for degree %s: requested %s, available %s"
+                             %(d,required,len(candidates)))
+        sampled.extend((d,t) for t in rng.sample(candidates,required))
+    return sampled
 
 def run(seeds=(29000,29001,29002),n_per_degree=120):
     if not seeds or len(set(seeds))!=len(seeds) or n_per_degree<1:
@@ -40,12 +57,13 @@ def run(seeds=(29000,29001,29002),n_per_degree=120):
             strata[max(i.bit_count() for i in anf(t))].append(t)
     rng=Random(28000)
     excluded={t for ts in strata.values() for t in rng.sample(ts,min(120,len(ts)))}
+    quotas,available=balanced_quotas(strata,excluded,len(seeds),n_per_degree)
     start=perf_counter()
     library=enumerate_programs(7)
     setup=perf_counter()-start
     rows=[]
     for seed in seeds:
-        targets=sample(strata,seed,n_per_degree,excluded)
+        targets=sample(strata,seed,quotas,excluded)
         excluded.update(t for _,t in targets)
         Random(seed+1).shuffle(targets)
         factor.cache_clear(); shannon.cache_clear()
@@ -78,13 +96,17 @@ def run(seeds=(29000,29001,29002),n_per_degree=120):
     for mode in ("warm","cold"):
         timing[mode]={k:sum(r[mode+"_seconds"][k] for r in rows) for k in METHODS}
         timing[mode]["hybrid"]=sum(timing[mode].values())+sum(r["selection_seconds" if mode=="warm" else "cold_selection_seconds"] for r in rows)
-    return dict(seeds=list(seeds),n_per_degree=n_per_degree,library_size=len(library),
+    return dict(seeds=list(seeds),n_per_degree=n_per_degree,
+        sampling=dict(requested_per_degree_per_seed=n_per_degree,
+                      available_after_e28=available,quota_per_degree_per_seed=quotas,
+                      total_targets=len(rows),disjoint_target_count=len({r["table"] for r in rows})),
+        library_size=len(library),
         library_setup_seconds=setup,summary=summarize(rows),
         by_degree={str(d):summarize([r for r in rows if r["degree"]==d]) for d in strata},
         timing=timing,rows=rows,limitations=[
         "Fully specified Boolean targets, not inductive learning",
         "Disjoint from reconstructed default E28 sample, not all prior experiments",
-        "Equal degree strata, not population weighted",
+        "Balanced available quotas by degree across seeds, not equal degree strata or population weighted",
         "Hybrid minimum is guaranteed among candidates, not global optimum",
         "Timing includes witness validation; hybrid sums component times and selection overhead",
         "Cold clears factor and Shannon caches per target, library remains resident",
@@ -94,6 +116,7 @@ if __name__=="__main__":
     if path.exists(): raise FileExistsError(path)
     r=run()
     with path.open("x") as f: json.dump(r,f,indent=2)
+    print("sampling",r["sampling"])
     for k,v in r["summary"].items(): print(k,v)
     print("by_degree",r["by_degree"])
     print("timing",r["timing"],"library_setup",r["library_setup_seconds"])
