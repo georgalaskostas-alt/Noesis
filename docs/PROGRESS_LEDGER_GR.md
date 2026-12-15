@@ -606,3 +606,10 @@
 - Hamming weight 1 and 15 both 100% covered, weight 7=17.43%, weight 9=16.66%, and weight 8=26.74%. Compositional/Boolean symmetry may explain descriptive trends but not causally verified.
 - Observed cost means computed *only for covered functions*; do not treat as true means of all bins due to right censoring. Study concerns 4-variable Boolean truth tables, not genuine bitvector semantics.
 - Decision: E27 diagnostic PASS; prioritize controlled E28 comparisons of algebraic factorization, Shannon cofactoring, and compositional reuse with a common cost model, executable witnesses, and exact truth-table checks; use held-out stratified target comparisons and avoid confusing compression with reduced AST cost.
+
+
+### E28 — Fix evaluator / remote Mac mini failure (2026-12-15)
+
+- User remote Mac mini GitHub pull to f6ef23b succeeded. Test suite: 282 tests run, three errors: test_benchmark, test_reuse, test_witnesses. All fail at E28 `evaluate()` because `p.op.startswith("x")` incorrectly treats `xor` as a variable and attempts `int("or")`. Subsequent benchmark command did NOT run due to shell `set -e`.
+- Fix commit `9c85052`: restrict variable recognition to x0,x1,x2,x3. Regression test commit `5adcdc4`: test_xor_not_parsed_as_variable. These commits have not yet been rerun on Mac mini; no claim of tests passing after fix.
+- Next: git pull and execute all tests before selected E28 benchmark; confirm no conflicting result JSON before running because E28 uses exclusive-create and fails if output exists. E12 autonomous acceptance NO-GO.
