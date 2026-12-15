@@ -10,7 +10,7 @@ from run_e27_complexity_frontier import anf
 
 def evaluate(p,x):
     if p.op in ("0","1"): return int(p.op)
-    if p.op.startswith("x"): return (x>>int(p.op[1:]))&1
+    if p.op in ("x0","x1","x2","x3"): return (x>>int(p.op[1:]))&1
     a=evaluate(p.args[0],x)
     if p.op=="not": return 1-a
     b=evaluate(p.args[1],x)
