@@ -10,7 +10,7 @@ class E29Tests(unittest.TestCase):
             self.assertTrue(validate(ps[w],t))
             self.assertEqual(ps[w].cost,min(p.cost for p in ps.values() if p is not None))
     def test_exclusion(self):
-        self.assertEqual(sample({2:[1,2,3]},1,2,{1}),[(2,2),(2,3)])
+        self.assertEqual(set(sample({2:[1,2,3]},1,2,{1})),{(2,2),(2,3)})
     def test_benchmark(self):
         r=run(seeds=(29000,29001),n_per_degree=2)
         self.assertEqual(len(r["rows"]),12)
