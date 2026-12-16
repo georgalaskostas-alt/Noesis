@@ -1,9 +1,9 @@
 # NOESIS — Ζωντανό μητρώο προόδου / Research Progress Ledger
 
-**Τελευταία ενημέρωση:** 2026-12-15  
+**Τελευταία ενημέρωση:** 2026-12-16  
 **Repository:** `georgalaskostas-alt/Noesis`  
 **Branch εργασίας:** `research/e06-program-synthesis`  
-**Τρέχον ορόσημο:** E29 — Hybrid Compositional Synthesis (execution pending)
+**Τρέχον ορόσημο:** E29 — Hybrid Compositional Synthesis (Mac mini benchmark completed; 289 tests OK)
 
 > **Κανόνας αξιοπιστίας:** Διαχωρίζουμε (A) κώδικα που υπάρχει στο GitHub, (B) ελέγχους που εκτελέστηκαν και αναφέρθηκαν, (C) πειραματικά ευρήματα, (D) μη επαληθευμένους ισχυρισμούς. Δεν θεωρούμε «επιτυχία» την ύπαρξη ενός αρχείου ή το πέρασμα unit tests από μόνο του.
 
@@ -639,3 +639,14 @@
 - Root cause: degree-2 uncovered population 360, 120 reconstructed E28 targets excluded, leaving only 240 unique degree-2 tables for three E29 seeds. Requested 3×120=360 distinct degree-2 targets impossible. Original E29 small unit tests used n_per_degree=2 and missed this boundary.
 - Implementation fix commit `76ef672`: compute fixed feasible per-degree quotas before benchmark; fail explicitly if no target in a degree; add `sampling` metadata and stdout; expected 3×(80 degree2 + 120 degree3 + 120 degree4)=960 distinct E29 targets instead of claimed 1080. No repeated targets, and degree distribution is no longer equal; macro averaged metrics must account for this. Regression tests commit `9369d54` cover quota bound, per-seed disjointness and explicit oversampling failure.
 - After fix execution pending; 289 expected tests, benchmark result yet to be verified on Mac mini. No autonomous acceptance claim; E12 remains NO-GO.
+
+
+### E29 — Mac mini results, verified from user terminal (2026-12-16)
+
+- Mac mini sync successful to `a663567`. All 289 tests ran OK in 2.604 s. Benchmark completed and wrote `experiments/e06/results_e29_hybrid.json`, 594 KB, local timestamp Dec 16 12:45 (Europe/Athens). Only terminal summary inspected; full row-level JSON not independently loaded or rerun.
+- Sampling validated: requested per degree/seed 120, available after reconstructed E28 exclusion degree2=240, degree3=21698, degree4=25757; per-seed quotas 80/120/120, 960 total, **960 distinct tables**. Seeds 29000–29002. Full truth-table targets; no partial-observation inductive synthesis.
+- Paired totals 960: factor 960 hits, mean AST cost **22.3416667**, <=15 **96**, <=21 **466**, hybrid cost savings **5.2395833** AST nodes, strict hybrid wins **741**. Shannon 960 hits, mean **27.2302083**, <=15 **4**, <=21 **109**, hybrid savings **10.128125**, strict wins **838**. Library XOR reuse hits **637/960**, mean **13.3799058 on hits only**, <=15=637, <=21=637, paired hybrid saving on reuse hits **0**, strict wins 0. Hybrid hits **960/960**, mean **17.1020833**, <=15 **637**, <=21 **688**. 23.45% reduction in mean AST cost vs factor on the common 960 targets; 37.19% vs Shannon. Mean reuse cost **not directly comparable** to full-coverage means.
+- Hybrid selected factor **219**, Shannon **107**, reuse **634**; reuse returned programs on 637 targets but tie-break (factor, Shannon, reuse order) means reuse selected on only 634. Hybrid never strictly improved on the best returned reuse candidate; that is expected because reuse programs are cheap when available.
+- Degree2 (n240): factor 17.6083, Shannon 28.4333, reuse 228 hits/mean 12.4649, hybrid 13.0167, winner factor12/shannon0/reuse228. Degree3 (n360): factor22.5278, Shannon27.0722, reuse244 hits/mean13.6311, hybrid17.1028, winner factor87/shannon30/reuse243. Degree4 (n360): factor25.3111, Shannon26.5861, reuse165 hits/mean14.2727, hybrid19.825, winner factor120/shannon77/reuse163.
+- User-reported cumulative timed execution, includes witness validation, library setup excluded: warm factor 0.0663892s, Shannon 0.1035252s, reuse 0.0455556s, hybrid sum incl selection 0.2159084s; cold factor 0.1651065s, Shannon 0.4549008s, reuse 0.0461927s, hybrid 0.6666645s. Library setup 0.0045364s. Cold only clears factor/Shannon caches, not library, and timing sums per-method durations; not real end-to-end externally replicated wall clock. Hybrid incurs extra evaluation overhead.
+- E29 **PASS for deterministic candidate selection and within-benchmark paired AST-cost reduction**, not evidence of globally minimal programs, general problem solving, AGI, or production reliability. All targets fully specified. Next experiment: resource-normalized adaptive method selection (e.g. reuse-first fallback), paired cost–latency/coverage tradeoff and held-out verification; full JSON review before claims about tail behaviour. E12 autonomous acceptance gate still NO-GO.
