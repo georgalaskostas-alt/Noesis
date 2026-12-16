@@ -3,7 +3,7 @@
 **Τελευταία ενημέρωση:** 2026-12-16  
 **Repository:** `georgalaskostas-alt/Noesis`  
 **Branch εργασίας:** `research/e06-program-synthesis`  
-**Τρέχον ορόσημο:** E30 — Adaptive Hybrid Synthesis (Mac mini benchmark completed; 293 tests OK)
+**Τρέχον ορόσημο:** E31 — Robustness & Counterexample Audit (execution pending)
 
 > **Κανόνας αξιοπιστίας:** Διαχωρίζουμε (A) κώδικα που υπάρχει στο GitHub, (B) ελέγχους που εκτελέστηκαν και αναφέρθηκαν, (C) πειραματικά ευρήματα, (D) μη επαληθευμένους ισχυρισμούς. Δεν θεωρούμε «επιτυχία» την ύπαρξη ενός αρχείου ή το πέρασμα unit tests από μόνο του.
 
@@ -670,3 +670,10 @@
 - Degree3 n=360: full/reuse-first mean AST **16.68056** (360/360 agreement), adaptive **16.69167** (358/360 agreement), reuse-factor **17.05** (327/360 agreement). Degree4 n=360: full/reuse-first **20.27222** (360/360 agreement), adaptive **20.28333** (357/360 agreement), reuse-factor **21.08611** (287/360 agreement).
 - Library setup 0.0041272s excluded from times. Each policy has one sequential warm/cold timing pass, cache clearing differs by mode, library remains resident, policy ordering may influence warm-up and system noise; reported ~millisecond totals over 720 tasks are not statistically robust latency estimates. Do not equate aggregate timings with benchmark-independent end-to-end throughput.
 - **Interpretation:** E30 PASS within-benchmark: reuse-first preserves exactly the best of the evaluated three candidates with fewer calls and lower observed aggregate time. It does NOT prove global optimality or guarantee that future reuse candidates cannot be improved by factor/Shannon. E12 autonomous acceptance NO-GO unchanged. Next E31: statistically replicated, order-balanced cost-latency evaluation; counterexamples and separate true prospective holdout; inspect row-level artifacts.
+
+
+### E31 — Robustness & Counterexample Audit (2026-12-16)
+
+- Code `5550159`, tests `0d89e68`; expected 296 tests, execution pending. Exhaustive XOR-pair census of fixed cost<=7 library, excluding exact cost<=11 frontier; compare minimum reuse pair cost against validated factor and Shannon witnesses, retain all strict counterexamples. This is exhaustive only within the specified reuse-hit domain and three algorithms, not global AST optimality.
+- Fresh 240-target holdout, degree3/4 120 each, seed31000; excludes reconstructed default E28/E29/E30 samples, not all prior tasks. Eight repeats per warm/cold mode, alternate full/reuse-first order, same shuffled targets per paired repeat, report paired median time reduction, raw timings and regret. Timing before census. Library resident, setup separate, cache clearing outside measured durations. Repeated timings not independent target samples.
+- Full truth tables supplied, no inductive learning; no independent execution or row-level verification yet. Output results_e31_robustness.json exclusive create. E12 NO-GO.
