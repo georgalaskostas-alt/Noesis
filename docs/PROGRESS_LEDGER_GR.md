@@ -3,7 +3,7 @@
 **Τελευταία ενημέρωση:** 2026-12-16  
 **Repository:** `georgalaskostas-alt/Noesis`  
 **Branch εργασίας:** `research/e06-program-synthesis`  
-**Τρέχον ορόσημο:** E31 — Robustness & Counterexample Audit (execution pending)
+**Τρέχον ορόσημο:** E31 — Exhaustive Routing Verification (benchmark pending)
 
 > **Κανόνας αξιοπιστίας:** Διαχωρίζουμε (A) κώδικα που υπάρχει στο GitHub, (B) ελέγχους που εκτελέστηκαν και αναφέρθηκαν, (C) πειραματικά ευρήματα, (D) μη επαληθευμένους ισχυρισμούς. Δεν θεωρούμε «επιτυχία» την ύπαρξη ενός αρχείου ή το πέρασμα unit tests από μόνο του.
 
@@ -677,3 +677,16 @@
 - Code `5550159`, tests `0d89e68`; expected 296 tests, execution pending. Exhaustive XOR-pair census of fixed cost<=7 library, excluding exact cost<=11 frontier; compare minimum reuse pair cost against validated factor and Shannon witnesses, retain all strict counterexamples. This is exhaustive only within the specified reuse-hit domain and three algorithms, not global AST optimality.
 - Fresh 240-target holdout, degree3/4 120 each, seed31000; excludes reconstructed default E28/E29/E30 samples, not all prior tasks. Eight repeats per warm/cold mode, alternate full/reuse-first order, same shuffled targets per paired repeat, report paired median time reduction, raw timings and regret. Timing before census. Library resident, setup separate, cache clearing outside measured durations. Repeated timings not independent target samples.
 - Full truth tables supplied, no inductive learning; no independent execution or row-level verification yet. Output results_e31_robustness.json exclusive create. E12 NO-GO.
+
+
+### E31 — Exhaustive Routing Verification
+
+- Exhaustive audit of all 65,536 four-variable Boolean truth tables.
+- Compare Full Hybrid against Reuse First.
+- Record every positive-regret counterexample.
+- Timing sample: 720 tables, seed 31000.
+- Eight paired repetitions per cache mode, alternating policy order.
+- Fully specified targets; no inductive learning.
+- No claim of global AST optimality.
+- E12 autonomous acceptance NO-GO remains.
+- Benchmark results pending.
