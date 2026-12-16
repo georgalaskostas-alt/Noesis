@@ -3,7 +3,7 @@
 **Τελευταία ενημέρωση:** 2026-12-16  
 **Repository:** `georgalaskostas-alt/Noesis`  
 **Branch εργασίας:** `research/e06-program-synthesis`  
-**Τρέχον ορόσημο:** E30 — Adaptive Hybrid Synthesis (execution pending)
+**Τρέχον ορόσημο:** E30 — Adaptive Hybrid Synthesis (Mac mini benchmark completed; 293 tests OK)
 
 > **Κανόνας αξιοπιστίας:** Διαχωρίζουμε (A) κώδικα που υπάρχει στο GitHub, (B) ελέγχους που εκτελέστηκαν και αναφέρθηκαν, (C) πειραματικά ευρήματα, (D) μη επαληθευμένους ισχυρισμούς. Δεν θεωρούμε «επιτυχία» την ύπαρξη ενός αρχείου ή το πέρασμα unit tests από μόνο του.
 
@@ -657,3 +657,16 @@
 - Code `ead6688`, tests `a791ea6`, execution pending. 720 distinct degree 3/4 targets, seeds 30000–30002, 120 per degree per seed. Reconstruct and exclude E28/E29 default samples; degree 2 exhausted, excluded. Not disjoint from all earlier experiments.
 - Full evaluates reuse/factor/Shannon; reuse_first returns reuse if available else min(factor,Shannon); reuse_factor skips Shannon; adaptive returns reuse if available else factor if cost<=21 else min(factor,Shannon). Threshold fixed before evaluation, not learned. All invoked witnesses validated. Compare paired regret, equal-full count, cost thresholds, calls and warm/cold wall-clock solve durations. Resident library, setup separate, single fixed-order timing pass. No global optimum claim, fully specified Boolean targets, E12 NO-GO.
 - Expected 293 tests; no independent execution yet. Output results_e30_adaptive.json exclusive create.
+
+
+### E30 — Mac mini results reported (2026-12-16 12:52 Europe/Athens)
+
+- Mac mini synchronized to `500f928`, 293 tests **OK** in 2.820 seconds. Benchmark completed and wrote `experiments/e06/results_e30_adaptive.json`, 654 KB, timestamp 2026-12-16 12:52. Summary below was supplied by user terminal; full JSON rows not independently inspected, and no independent replication.
+- 720 distinct degree-3/4 Boolean targets, 360 each, seeds 30000–30002; cost<=11 and reconstructed E28/E29 samples excluded. Full truth table supplied, not partial-observation inductive synthesis.
+- Full: 720/720 equal-to-baseline, mean AST **18.4763889**, within15=395, within21=473, calls=3, aggregate warm **0.1700688s**, cold **0.4977914s**.
+- **Reuse-first:** 720/720 identical AST cost to full, **zero regret** for all 720, mean AST **18.4763889**, within15=395, within21=473, mean calls **1.90278**, warm **0.1106700s** (34.92% reduction), cold **0.2510896s** (49.56% reduction). This is an empirical sample result, not a proof of universal no-regret routing.
+- **Reuse-factor:** mean AST **19.0680556**, equal full **614/720**, mean regret **0.5916667**, max regret **16**, within15=395, within21=456, calls **1.45139**, warm **0.0600570s**, cold **0.0939552s**. Quality deteriorates on 106 targets.
+- **Adaptive (threshold 21, prespecified):** mean AST **18.4875**, equal full **715/720**, mean regret **0.0111111**, max regret **3**, within15=395, within21=473, calls **1.81806**, warm **0.1026020s**, cold **0.2227259s**. Quality deteriorates on five targets.
+- Degree3 n=360: full/reuse-first mean AST **16.68056** (360/360 agreement), adaptive **16.69167** (358/360 agreement), reuse-factor **17.05** (327/360 agreement). Degree4 n=360: full/reuse-first **20.27222** (360/360 agreement), adaptive **20.28333** (357/360 agreement), reuse-factor **21.08611** (287/360 agreement).
+- Library setup 0.0041272s excluded from times. Each policy has one sequential warm/cold timing pass, cache clearing differs by mode, library remains resident, policy ordering may influence warm-up and system noise; reported ~millisecond totals over 720 tasks are not statistically robust latency estimates. Do not equate aggregate timings with benchmark-independent end-to-end throughput.
+- **Interpretation:** E30 PASS within-benchmark: reuse-first preserves exactly the best of the evaluated three candidates with fewer calls and lower observed aggregate time. It does NOT prove global optimality or guarantee that future reuse candidates cannot be improved by factor/Shannon. E12 autonomous acceptance NO-GO unchanged. Next E31: statistically replicated, order-balanced cost-latency evaluation; counterexamples and separate true prospective holdout; inspect row-level artifacts.
