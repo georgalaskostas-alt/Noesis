@@ -3,7 +3,7 @@
 **Τελευταία ενημέρωση:** 2026-12-16  
 **Repository:** `georgalaskostas-alt/Noesis`  
 **Branch εργασίας:** `research/e06-program-synthesis`  
-**Τρέχον ορόσημο:** E29 — Hybrid Compositional Synthesis (Mac mini benchmark completed; 289 tests OK)
+**Τρέχον ορόσημο:** E30 — Adaptive Hybrid Synthesis (execution pending)
 
 > **Κανόνας αξιοπιστίας:** Διαχωρίζουμε (A) κώδικα που υπάρχει στο GitHub, (B) ελέγχους που εκτελέστηκαν και αναφέρθηκαν, (C) πειραματικά ευρήματα, (D) μη επαληθευμένους ισχυρισμούς. Δεν θεωρούμε «επιτυχία» την ύπαρξη ενός αρχείου ή το πέρασμα unit tests από μόνο του.
 
@@ -650,3 +650,10 @@
 - Degree2 (n240): factor 17.6083, Shannon 28.4333, reuse 228 hits/mean 12.4649, hybrid 13.0167, winner factor12/shannon0/reuse228. Degree3 (n360): factor22.5278, Shannon27.0722, reuse244 hits/mean13.6311, hybrid17.1028, winner factor87/shannon30/reuse243. Degree4 (n360): factor25.3111, Shannon26.5861, reuse165 hits/mean14.2727, hybrid19.825, winner factor120/shannon77/reuse163.
 - User-reported cumulative timed execution, includes witness validation, library setup excluded: warm factor 0.0663892s, Shannon 0.1035252s, reuse 0.0455556s, hybrid sum incl selection 0.2159084s; cold factor 0.1651065s, Shannon 0.4549008s, reuse 0.0461927s, hybrid 0.6666645s. Library setup 0.0045364s. Cold only clears factor/Shannon caches, not library, and timing sums per-method durations; not real end-to-end externally replicated wall clock. Hybrid incurs extra evaluation overhead.
 - E29 **PASS for deterministic candidate selection and within-benchmark paired AST-cost reduction**, not evidence of globally minimal programs, general problem solving, AGI, or production reliability. All targets fully specified. Next experiment: resource-normalized adaptive method selection (e.g. reuse-first fallback), paired cost–latency/coverage tradeoff and held-out verification; full JSON review before claims about tail behaviour. E12 autonomous acceptance gate still NO-GO.
+
+
+### E30 — Adaptive Hybrid Synthesis (2026-12-16)
+
+- Code `ead6688`, tests `a791ea6`, execution pending. 720 distinct degree 3/4 targets, seeds 30000–30002, 120 per degree per seed. Reconstruct and exclude E28/E29 default samples; degree 2 exhausted, excluded. Not disjoint from all earlier experiments.
+- Full evaluates reuse/factor/Shannon; reuse_first returns reuse if available else min(factor,Shannon); reuse_factor skips Shannon; adaptive returns reuse if available else factor if cost<=21 else min(factor,Shannon). Threshold fixed before evaluation, not learned. All invoked witnesses validated. Compare paired regret, equal-full count, cost thresholds, calls and warm/cold wall-clock solve durations. Resident library, setup separate, single fixed-order timing pass. No global optimum claim, fully specified Boolean targets, E12 NO-GO.
+- Expected 293 tests; no independent execution yet. Output results_e30_adaptive.json exclusive create.
