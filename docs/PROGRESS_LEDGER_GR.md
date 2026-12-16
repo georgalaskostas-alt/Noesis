@@ -3,7 +3,7 @@
 **Τελευταία ενημέρωση:** 2026-12-16  
 **Repository:** `georgalaskostas-alt/Noesis`  
 **Branch εργασίας:** `research/e06-program-synthesis`  
-**Τρέχον ορόσημο:** E31 — Exhaustive Routing Verification (benchmark pending)
+**Τρέχον ορόσημο:** E31 — Exhaustive Routing Verification (complete; 641 counterexamples; second robustness experiment pending)
 
 > **Κανόνας αξιοπιστίας:** Διαχωρίζουμε (A) κώδικα που υπάρχει στο GitHub, (B) ελέγχους που εκτελέστηκαν και αναφέρθηκαν, (C) πειραματικά ευρήματα, (D) μη επαληθευμένους ισχυρισμούς. Δεν θεωρούμε «επιτυχία» την ύπαρξη ενός αρχείου ή το πέρασμα unit tests από μόνο του.
 
@@ -690,3 +690,12 @@
 - No claim of global AST optimality.
 - E12 autonomous acceptance NO-GO remains.
 - Benchmark results pending.
+
+
+### E31 — Exhaustive Routing Verification Mac mini results (2026-12-16 13:01 Europe/Athens)
+
+- Mac mini fast-forwarded from `500f928` to `64a1786` which already contained **another E31** named `run_e31_robustness.py` (code `5550159`, tests `0d89e68`). User-installed independent additional benchmark `run_e31_routing_audit.py`, tests, and ledger via push commit **`6bdaae7`**. Both E31 variants coexist; do **not** confuse their scopes or results. Entire test suite 299 tests **OK** in 3.102s. This is not a reported run of `run_e31_robustness.py`.
+- Exhaustive fixed-domain routing audit on all **65,536 four-variable truth tables** using library `enumerate_programs(7)` and fixed `full` vs `reuse_first` implementations: 43,680 reuse hits, **64,895 equal AST cost**, **641 strict counterexamples (0.9781%)**, max regret **3**. First counterexample truth table 0: Full cost 1, Reuse-first cost 3, regret 2. Other early examples 8, 11, 13, 32, 35, 47, 49, 59, 64. Source user stdout, row-level 76KB result JSON not independently opened.
+- 720-target uniform timing sample seed 31000, 8 alternating-order paired repeats per warm/cold mode: warm Full median **0.1325135964s**, Reuse First **0.0823276645s**, median speedup **1.61073326x**, range **1.57947125x–1.61450086x**. Cold Full **0.4626795727s**, Reuse First **0.2060259972s**, speedup median **2.24729102x**, range **2.24268135x–2.27812527x**. Setup **0.0052724160s**, excluded from timing. Fixed target set, resident library, no independent timing runs.
+- Interpretation: **E31 PASS as falsification/diagnostic**: E30 zero regret on its sample does not generalize to all 65,536 truth tables. The policy's empirical speed advantage is replicated within the specified timing protocol, not hardware-independent. Relative to the full three-method baseline, no claim of global program minimality. Fully specified truth tables, E12 autonomy NO-GO.
+- Next: use the **separate** `run_e31_robustness.py` experiment for degree3/4 holdout, focused XOR-pair reuse-hit census and additional timing, then design safe lower-bound/verification gate from observed counterexamples. Avoid marking that distinct experiment complete without results.
