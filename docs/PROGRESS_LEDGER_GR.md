@@ -3,7 +3,7 @@
 **Τελευταία ενημέρωση:** 2026-12-16  
 **Repository:** `georgalaskostas-alt/Noesis`  
 **Branch εργασίας:** `research/e06-program-synthesis`  
-**Τρέχον ορόσημο:** E31 — Exhaustive Routing Verification (complete; 641 counterexamples; second robustness experiment pending)
+**Τρέχον ορόσημο:** E32 — Verified Candidate-Cost Routing (Mac mini execution pending; E31-B existing results reanalyzed)
 
 > **Κανόνας αξιοπιστίας:** Διαχωρίζουμε (A) κώδικα που υπάρχει στο GitHub, (B) ελέγχους που εκτελέστηκαν και αναφέρθηκαν, (C) πειραματικά ευρήματα, (D) μη επαληθευμένους ισχυρισμούς. Δεν θεωρούμε «επιτυχία» την ύπαρξη ενός αρχείου ή το πέρασμα unit tests από μόνο του.
 
@@ -714,3 +714,12 @@
 - Local Linux x86_64/Python 3.12.16 execution: **13/13 new tests OK**, exhaustive **65,536/65,536 equal full**, **0 certificate mismatches**, **min/max regret 0**. Winners reuse=43,039, factor=14,523, Shannon=7,974. All 641 legacy inferior selections eliminated. Local E32 `PASS_AUDIT: True`, not a Mac mini run.
 - Local median paired speedups vs E30 full: **2.2757x warm**, **3.6770x cold**; vs full-select-only: **1.4677x warm**, **3.2771x cold**. Local observed speedup ranges vs full-select-only warm 1.1635–1.6064x, cold 2.8683–3.6182x. Results depend on hardware, load, cache regime, fixed grammar and library; performance not guaranteed. Mac mini full regression (expected 312 tests) and independent E32 execution pending.
 - Scope: exact equality to min of three fixed candidate generators, not global AST minimality; fully specified four-variable truth tables, not general or inductive program synthesis. E12 autonomous acceptance NO-GO remains unchanged.
+
+
+### E31-B — Existing artifact reanalysis on Mac mini (user terminal, 2026-12-31)
+
+- Mac mini synchronized at `e3cd3c5`; entire test suite **312 tests OK** in **3.319s**. `results_e31_robustness.json` already existed (32KB, timestamp **2026-12-20 12:41**) and was **preserved, not regenerated**. The subsequent Python script loaded existing JSON and reported the metrics below. This is not a new experimental replication.
+- Reanalysis: fixed XOR reuse-hit census outside exact cost<=11 frontier: **26,775 targets**, **8** strict counterexamples (**0.029879%**), all degree3, regret **1** (reuse cost14, factor13). Tables **554, 1100, 4208, 5888, 6143, 8063, 14207, 22399**. No counterexample within this census for degree2 or 4.
+- Degree3/4 holdout: **240/240** same AST cost as Full, **max regret 0**. Eight repeated paired order-balanced timings per cache mode; median time reduction **36.5946% warm**, **49.5070% cold** on the saved artifact.
+- Scope distinction: full-domain E31-A found 641 counterexamples across all 65536 tables, whereas E31-B excludes the <=11 frontier and restricts to reuse hits. They measure different populations; no contradiction. The original E31-B benchmark is documented as executed on 2026-12-20; 2026-12-31 only reanalyzed the existing file.
+- E32 source/tests already present in branch at `e3cd3c5` and independently inspected using GitHub. Ledger records Linux x86_64 local exhaustive PASS and 13 new tests, but **Mac mini E32 benchmark execution not yet reported**. Next action: run current E32 after tests, preserving pre-existing results, then record Mac mini outputs. E12 autonomous acceptance NO-GO.
